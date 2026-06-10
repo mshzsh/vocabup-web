@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocabUp | Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.0">
+</head>
+
+<body>
+    <div class="scroll-track">
+        <div class="sticky-view">
+            <!-- 3D Background Canvas -->
+            <canvas id="bg-canvas"></canvas>
+
+            <!-- Static UI Layer -->
+            <div class="ui-layer">
+                <header>
+                    <div class="logo">VOCABUP</div>
+                </header>
+                <div class="scroll-prompt">
+                    <div class="mouse"></div>
+                    <span>SCROLL</span>
+                </div>
+            </div>
+
+            <!-- 3D Scrollable Scene -->
+            <div class="scene">
+                <!-- Section 1 -->
+                <section class="step" id="step-1">
+                    <div class="content">
+                        <h1>You've been<br>doing it wrong.</h1>
+                        <p class="solid-background">The days of forcing yourself to study are over. What if acquiring a new language felt less
+                            like a chore, and more like an unforgettable experience?</p>
+                    </div>
+                </section>
+
+                <!-- Section 2 -->
+                <section class="step" id="step-2">
+                    <div class="content">
+                        <h2>Fluency as a<br>side effect.</h2>
+                        <p class="solid-background">We are engineering a completely new dynamic. A world so immersive, engaging, and enjoyable
+                            that you'll forget you're even learning.</p>
+                    </div>
+                </section>
+
+                <!-- Section 3 -->
+                <section class="step" id="step-3">
+                    <div class="form-card glass">
+                        <h2>We're not ready to show you yet.</h2>
+                        <p>But we are listening.</p>
+                        <form id="contact-form">
+                            <div class="input-row">
+                                <input type="text" id="name" required placeholder="Your Name">
+                                <input type="email" id="email" required placeholder="Email Address">
+                            </div>
+                            <textarea id="message" required placeholder="What's on your mind?" rows="4"></textarea>
+                            <button type="submit" class="glow-btn">
+                                <span>Send Message</span>
+                            </button>
+                            <div id="form-message"></div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=1.0"></script>
+</body>
+
+</html>
