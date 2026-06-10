@@ -75,9 +75,9 @@ h2,
 .logo {
   font-size: 1.2rem;
   letter-spacing: 6px;
-  background: linear-gradient(90deg, #fff, var(--text-muted));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  text-decoration: none;
+  color: inherit;
+  pointer-events: auto;
 }
 
 .scroll-prompt {
@@ -271,6 +271,7 @@ textarea {
   outline: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
+  transform: translateZ(0);
 }
 
 textarea {
@@ -305,15 +306,16 @@ textarea::placeholder {
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.3s;
   box-shadow: 0 10px 30px var(--accent-glow);
+  transform: translateZ(0);
 }
 
 .glow-btn:hover {
-  transform: translateY(-3px) scale(1.02);
+  transform: translateY(-3px) scale(1.02) translateZ(0);
   box-shadow: 0 15px 40px var(--accent-glow);
 }
 
 .glow-btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.98) translateZ(0);
 }
 
 .glow-btn::before {
@@ -347,6 +349,10 @@ textarea::placeholder {
 }
 #form-message.success {
   color: #00d2ff;
+  opacity: 1;
+}
+#form-message.error {
+  color: #ff007f;
   opacity: 1;
 }
 

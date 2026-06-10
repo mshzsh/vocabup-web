@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // We use a smoothed scroll value for fluid animation
   let currentScrollY = window.scrollY;
   let targetScrollY = window.scrollY;
+  let lastAppliedScrollY = -1;
 
   window.addEventListener("scroll", () => {
     targetScrollY = window.scrollY;
@@ -17,50 +18,55 @@ document.addEventListener("DOMContentLoaded", () => {
     // Interpolate scroll for butter-smooth effect
     currentScrollY += (targetScrollY - currentScrollY) * 0.08;
 
-    const maxScroll =
-      document.documentElement.scrollHeight - window.innerHeight;
-    let progress = maxScroll > 0 ? currentScrollY / maxScroll : 0;
+    if (Math.abs(targetScrollY - currentScrollY) < 0.5) {
+      currentScrollY = targetScrollY;
+    }
 
-    // Clamp progress
-    if (progress < 0) progress = 0;
-    if (progress > 1) progress = 1;
+    if (currentScrollY !== lastAppliedScrollY) {
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      let progress = maxScroll > 0 ? currentScrollY / maxScroll : 0;
 
-    steps.forEach((step, index) => {
-      // Distribute steps evenly across the scroll duration
-      const stepCenter = index / (totalSteps - 1);
-      const distance = progress - stepCenter;
+      // Clamp progress
+      if (progress < 0) progress = 0;
+      if (progress > 1) progress = 1;
 
-      // Math for 3D positioning
-      // Positive distance means the user has scrolled past the step center.
-      // Positive translateZ moves the element TOWARDS the camera.
-      const zTransform = distance * 4000;
+      steps.forEach((step, index) => {
+        // Distribute steps evenly across the scroll duration
+        const stepCenter = index / (totalSteps - 1);
+        const distance = progress - stepCenter;
 
-      // Math for rotation (adds a tilting effect as elements fly in/out)
-      const rotateX = distance * -20;
-      const rotateY = distance * 10;
+        // Math for 3D positioning
+        const zTransform = distance * 4000;
 
-      // Math for opacity
-      // Element is fully visible at distance = 0
-      let opacity = 1 - Math.abs(distance) * 3;
-      if (opacity < 0) opacity = 0;
+        // Math for rotation
+        const rotateX = distance * -20;
+        const rotateY = distance * 10;
 
-      // Apply CSS transforms
-      step.style.transform = `translateZ(${zTransform}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        // Math for opacity
+        let opacity = 1 - Math.abs(distance) * 3;
+        if (opacity < 0) opacity = 0;
 
-      step.style.opacity = opacity;
+        // Apply CSS transforms
+        step.style.transform = `translateZ(${zTransform}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
 
-      // Manage interaction state
-      if (opacity > 0.5 && Math.abs(distance) < 0.2) {
-        step.classList.add("active");
-      } else {
-        step.classList.remove("active");
+        step.style.opacity = opacity;
+
+        // Manage interaction state
+        if (opacity > 0.5 && Math.abs(distance) < 0.2) {
+          step.classList.add("active");
+        } else {
+          step.classList.remove("active");
+        }
+      });
+
+      // Fade out the scroll prompt as user scrolls
+      const prompt = document.querySelector(".scroll-prompt");
+      if (prompt) {
+        prompt.style.opacity = Math.max(0, 0.7 - progress * 5);
       }
-    });
 
-    // Fade out the scroll prompt as user scrolls
-    const prompt = document.querySelector(".scroll-prompt");
-    if (prompt) {
-      prompt.style.opacity = Math.max(0, 0.7 - progress * 5);
+      lastAppliedScrollY = currentScrollY;
     }
 
     requestAnimationFrame(update3DScroll);
@@ -183,31 +189,50 @@ document.addEventListener("DOMContentLoaded", () => {
   const submitBtn = form?.querySelector(".glow-btn span");
 
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
       const originalText = submitBtn.textContent;
       submitBtn.textContent = "Sending...";
       form.querySelector(".glow-btn").style.pointerEvents = "none";
 
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const message = document.getElementById("message").value;
+
+      try {
+        const response = await fetch("/api/telegram", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ name, email, message })
+        });
+
+        if (response.ok) {
+          formMessage.textContent = "Message received. We will be in touch.";
+          formMessage.className = "success";
+          form.reset();
+        } else {
+          formMessage.textContent = "Failed to send message. Please try again.";
+          formMessage.className = "error";
+        }
+      } catch (err) {
+        formMessage.textContent = "An error occurred. Please try again.";
+        formMessage.className = "error";
+      }
+
+      submitBtn.textContent = originalText;
+      form.querySelector(".glow-btn").style.pointerEvents = "auto";
+
       setTimeout(() => {
-        submitBtn.textContent = originalText;
-        form.querySelector(".glow-btn").style.pointerEvents = "auto";
-
-        formMessage.textContent = "Message received. We will be in touch.";
-        formMessage.className = "success";
-
-        form.reset();
-
+        formMessage.style.opacity = "0";
         setTimeout(() => {
-          formMessage.style.opacity = "0";
-          setTimeout(() => {
-            formMessage.textContent = "";
-            formMessage.className = "";
-            formMessage.style.opacity = "1";
-          }, 300);
-        }, 4000);
-      }, 1500);
+          formMessage.textContent = "";
+          formMessage.className = "";
+          formMessage.style.opacity = "1";
+        }, 300);
+      }, 4000);
     });
   }
 });
